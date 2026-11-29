@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.4] - 2026-11-30
+
+### Fixed
+
+- **A change you made is no longer shown as undone when the server is slow to answer**: on a busy server Livewire sometimes ends a call without its answer, or the connection drops after the server has saved. When that happened to moving, copying or resizing an event, placing an event from the unscheduled list or dropping one in from outside, Undo and Redo, saving drafts (`batchSave()`), renaming, reordering, moving an event back to the list, to the board or to another scheduler, and linking, unlinking or splitting Gantt tasks, the scheduler put the event back where it was without a word, even though the change had been saved (pressing again could make a second copy). It now shows a yellow "We couldn't confirm whether your change was saved" notice and reloads the events (and the unscheduled list and board), so you see what was really saved. The call is not sent twice.
+- After Undo, or when the events were read again after someone else moved an event, an event that had moved back to a row higher up was still drawn but could no longer be found by its key: it could not be selected, dragged with the keyboard or opened from the search, and the next save of a neighbouring event could make it disappear from the screen until the page was reloaded. Reading events again now keeps every event findable.
+- With Filament 5.12.1, pressing the button in an event's or resource row's edit, delete or custom action window after someone else had deleted that event or row closed the window without a word (or did nothing). It says "This event no longer exists." (or "This resource no longer exists.") again and closes the window, also when the form's fields are sent with the press.
+- With Filament 5.12.1, on a page of your own resource whose model is the events' or resources' model (and that resource has create, edit or view pages), clicking an event, creating one in a free slot, or adding or editing a resource row did nothing. Filament gives such actions the URL of those pages, and 5.12.1 no longer opens actions with a URL in a window. The scheduler's windows now always open as windows.
+
 ## [1.19.3] - 2026-11-28
 
 ### Fixed
