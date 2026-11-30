@@ -2678,7 +2678,10 @@ scheduler.eventRects({ resource: '1', date: '2026-11-02' })
 - **`whenIdle({ timeout = 15000 } = {})`** — a promise that resolves when nothing is loading, saving or waiting to be
   drawn, and the list of the events is up to date. It resolves `true`, or `false` when `timeout` milliseconds pass
   first. Call it after anything that changes the board (opening the page, a drag, closing a modal, a zoom, a filter)
-  and before `eventRects()` or reading the list.
+  and before `eventRects()` or reading the list. It also waits for the work that starts a moment after you act: the
+  search (250 ms after the last key), summary rows and utilization (loaded 300 ms after a zoom or a move), the window
+  of an event that can be renamed (opened 250 ms after the click, in case it is a double click), and 150 ms after any
+  key press or click.
 
 A Playwright test that drags a booking to the next van and checks the result:
 

@@ -5,7 +5,11 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.19.5] - 2026-11-30
+
+### Fixed
+
+- **`whenIdle()` now waits for the work that starts a moment after you act**: right after you typed in the search field, `whenIdle()` resolved before the search had run (it waits 250 ms for you to stop typing), so a browser test could read no results. The same pause was not counted after a zoom or a move on a board with summary rows or utilization (300 ms before they are loaded again), or after a click on an event that can be renamed (250 ms before its window opens, in case of a double click). `whenIdle()` now waits for all of these, and for 150 ms after the last key press or click.
 
 ## [1.19.4] - 2026-11-30
 
