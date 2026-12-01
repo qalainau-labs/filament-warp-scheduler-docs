@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-02
+
+### Fixed
+
+- **A timeline that opens on a day near the end of the month now shows that day**: with `initialDate()` and the month zoom (Gantt or resource timeline), the first view started at the 1st of the month, so a date late in the month (and its bars) was off screen to the right, and the timeline looked empty. When today is not in the shown month, the first view now scrolls so that `initialDate()` is visible. When today is in that month, it still scrolls to today.
+
 ## [1.20.0] - 2026-12-01
 
 ### Added
