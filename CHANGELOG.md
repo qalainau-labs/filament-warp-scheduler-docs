@@ -5,7 +5,18 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.21.0] - 2026-12-03
+
+### Added
+
+Six new options for finding your way on a big board. Every one is off by default: a scheduler that does not call them renders the same HTML and payload as before, and behaves the same.
+
+- **Saved views** (`savedViews()`, `shareableViews()`): a "Views" menu in the toolbar saves the view, zoom, filters, chosen date range, hidden legend colors and the "Only rows with events" switch under a name, and opens them again with one click. Views are per user, per page and per tenant; shared views can be opened by everyone on the same page in the same tenant, and only the owner can overwrite or delete them. Needs `php artisan migrate` (new table `warp_scheduler_views`); without the table the menu shows a notice.
+- **Color legend** (`legend()`): labels under the toolbar say what each event color means. Clicking one hides the events of that color in the browser (remembered per page); `legend(..., toggleable: false)` only shows the labels.
+- **Week numbers** (`weekNumbers()`): ISO 8601 week numbers such as "W49" in the timeline and Gantt headers, the week and day views, and the month views.
+- **PNG export**: `exportable(['csv', 'xlsx', 'png'])` adds "Image (PNG)" to the export menu. The image is made in the browser from the current view and period, every row included. `exportable()` without arguments still offers CSV and XLSX only. Images from other sites are loaded again with CORS for the image; those whose site does not allow CORS are left out, with a notice.
+- **Only rows with events** (`hideEmptyRowsToggle()`): a toolbar switch on the resource timeline hides the rows (and empty groups) without events in the shown period. The server reads only the resource keys, with the same filters, tenancy and recurring events (about 0.3 s for 5,000 people and 200,000 bookings).
+- **Pinned rows** (`pinnableResources()`): right-click a row's heading and choose "Pin to top" to keep it in a band under the time header while the other rows scroll (up to 10 per user and page by default). Pins are saved per user, page and tenant in the new table `warp_scheduler_pins` (`php artisan migrate`), or in the browser when there is no signed-in user or no table.
 
 ## [1.20.1] - 2026-12-02
 

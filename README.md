@@ -75,7 +75,8 @@ Only the rows and the time range on screen are drawn, and events are loaded per 
 - **Availability and conflicts**: business hours, per-resource and date exceptions such as holidays, blocked time, and capacity. Rules reject or only warn, are checked on the server before saving, and are previewed in red or amber while dragging.
 - **Utilization**: booked time over available time per resource, per group and per hour, day, week or month, shown as meters, group heatmaps and a histogram.
 - **Gantt**: progress, baselines, dependency arrows (finish-to-start, start-to-start, finish-to-finish and start-to-finish, with lag), the critical path, and successors that move along when a task is pushed later, with optional working-day scheduling and pulling successors earlier. Link tasks by dragging between bars.
-- **Data**: events shared by several resources (`belongsToMany`), read-only events from any callback, search, reminders as database notifications, CSV and XLSX export and `.ics` import.
+- **Data**: events shared by several resources (`belongsToMany`), read-only events from any callback, search, reminders as database notifications, CSV, XLSX and PNG image export and `.ics` import.
+- **Finding your way on a big board**: saved views (filters, zoom and dates under a name, shared with the team if you like), a color legend that hides events by color, rows pinned to the top, a switch that hides the rows without events, and week numbers.
 - **iCal**: download the visible range as `.ics`, or subscribe from Google Calendar, Apple Calendar or Outlook with a personal link that keeps the user's filters and tenant.
 - **Two-way calendar sync**: connect a Google or Microsoft calendar to a resource. Changes on either side are synced through queued jobs, push notifications and delta queries.
 - **Print and PDF**: print the current view or a date range, landscape or portrait, in the light palette, page by page, or save it as a PDF from the print dialog.
@@ -319,6 +320,35 @@ Actions mount with `['resource' => $key]`. Their `$record` always comes from `re
 tenancy and the current period: forged, missing or excluded keys cannot mount an action. Your own
 `resourceActions()` are your actions; hide them with `->visible(fn (): bool => static::canWrite())` if they change data.
 They remain available in read-only mode, like `eventActions()`.
+
+#### Pinning rows to the top
+
+Call `pinnableResources()` to let each user pin the rows they look at most. Right-click a row's heading in the resource timeline (or press the context menu key or Shift+F10 on it) and choose "Pin to top". Pinned rows stay in a band under the time header while the other rows scroll, in the order they were pinned. "Unpin" puts the row back in its place. It is off by default.
+
+```php
+$scheduler->pinnableResources();
+
+// Allow up to 5 pinned rows (default: 10)
+$scheduler->pinnableResources(max: 5);
+```
+
+| Argument | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `$condition` | `bool` or `Closure` | `true` | Turns pinning on. |
+| `$max` | `int` or `Closure` | `10` | How many rows one user can pin on one page. |
+
+Where the pins are kept:
+
+- When the user is signed in and the `warp_scheduler_pins` table exists, pins are saved in the database per user, per tenant and per page, so they follow the user to another browser. Run `php artisan migrate` after updating to create the table.
+- Otherwise (a guest, or before the migration), pins are kept in the browser (`localStorage`). Nothing fails.
+
+Good to know:
+
+- A pinned row is moved, not copied: it is drawn only in the band. Events in pinned rows can be dragged, resized and dropped on like in any other row.
+- Pinned rows are shown outside their groups, above the first group.
+- Only rows the user can see are pinned and shown. A pin of a deleted row, a row of another tenant or a row hidden by the filters is ignored.
+- `resourceActions()` still works: the pin item is added at the top of the same menu.
+- Only the resource timeline has pinned rows. The other views are not changed.
 
 ### Resources following the visible period
 
@@ -612,6 +642,20 @@ $scheduler
 delete it, and use the toolbar button to add one. Model policies apply. The add button shows a plus; give it an icon
 that fits your resources with `createResourceIcon()`: `Heroicon::UserPlus` for people, `Heroicon::BuildingOffice` for
 rooms, `Heroicon::Truck` for vans.
+
+#### Saving the board as an image (PNG)
+
+Add `png` to `exportable()` to offer "Image (PNG)" in the export menu. The image can be pasted into an email or a chat.
+
+```php
+$scheduler->exportable(['csv', 'xlsx', 'png']);
+```
+
+- `exportable()` without arguments still offers CSV and XLSX only. PNG is offered only when you list it.
+- The image is made in the browser from the current view and period, with every row (the events of up to the first 2,000 rows are loaded first), in the light palette. The width is the board's width, at least 1,200 and at most 4,000 pixels. The file is named after the first day shown, such as `schedule-2026-12-01.png`.
+- A very tall board is cut off at 16,000 pixels, and a notice says so. Filter the rows or choose a shorter period.
+- Images from other sites (such as `resourceImage()` avatars) are loaded again with CORS for the image. Those whose site does not allow CORS, or does not answer within 8 seconds, are left out, and a notice says so.
+- Nothing is sent to the server: `warpSchedulerExport()` still accepts only `csv` and `xlsx`.
 
 ### Views and time
 
@@ -1028,6 +1072,21 @@ $scheduler->timeMarkers(fn (CarbonImmutable $from, CarbonImmutable $to): array =
 ```
 
 
+#### Week numbers
+
+Call `weekNumbers()` to show the week number, such as "W49", in the headers. It is off by default.
+
+```php
+$scheduler->weekNumbers();
+```
+
+- **Resource timeline and Gantt**: in the week row of the header, or, when there is only a day row, before the first day of each week and before the first day shown (so a month that starts on a Tuesday numbers its first week too). When the number and the date do not fit in a day cell, the date gets shorter ("W49 30 Mon", then "W49 30"); a number that still does not fit is not drawn.
+- **Week and day views**: in the top-left corner, above the time column.
+- **Month and month agenda views**: at the start of each week row.
+- The year and list views do not show week numbers.
+
+Numbers follow ISO 8601: a week belongs to the year of its Thursday, so December 28, 2026 is in week 53 and January 4, 2027 is in week 1. When `firstDayOfWeek()` is not Monday, each shown week takes the number of the Thursday inside it. The short text is the `week_numbers.short` translation ("W:number" in English, "第:number週" in Japanese); publish the translations to change it. Screen readers hear "Week 49" next to the title.
+
 ### Dependent fields in the event form
 
 The create and edit modals are ordinary Filament forms, so dependent ("cascading") fields work as usual:
@@ -1107,6 +1166,85 @@ class TeamSchedule extends SchedulerWidget
     }
 }
 ```
+
+#### A color legend, and hiding events by color
+
+Call `legend()` with what each event color means. A row of small labels appears under the toolbar, and clicking one hides the events of that color (click again to show them). It is off by default.
+
+```php
+$scheduler
+    ->legend([
+        'success' => 'Confirmed',
+        'warning' => 'Tentative',
+        '#ef4444' => 'Cancelled',
+    ])
+    ->events([
+        EventSource::make(Booking::class)
+            ->color(fn (Booking $record): string => match ($record->status) {
+                'confirmed' => 'success',
+                'tentative' => 'warning',
+                default => '#ef4444',
+            }),
+    ]);
+```
+
+| Argument | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `$items` | `array<string, string>` or `Closure` | — | The keys are the values that `color()` returns (a Filament color name such as `success`, or a CSS color such as `#ef4444`), written the same way. The values are the labels. Labels are plain text; HTML is escaped. |
+| `$toggleable` | `bool` or `Closure` | `true` | `false` shows the legend only, without hiding events on click. |
+
+Good to know:
+
+- Hiding is done in the browser: the events are still loaded, only not drawn. Hidden events cannot be clicked or dragged, are not in `eventRects()` and are left out of the search results. Nothing is saved on the server.
+- The hidden colors are remembered per page in the browser (`localStorage`).
+- Events whose color is not a key of the legend are always shown.
+- The legend applies to every view of the board (timeline, Gantt, calendar, month, year and list). The board (kanban) and the unscheduled pool are not filtered.
+- To hide events for everyone, or to count them out on the server, use a filter (`filtersForm()` and `modifyQueryUsing()`) instead.
+
+#### Showing only the rows that have events
+
+Call `hideEmptyRowsToggle()` to add a switch to the toolbar of the resource timeline. When it is on, rows without any event in the shown period are hidden, and so are group headings with no rows left. On a board with thousands of people, it shows who is working this week without defining a filter.
+
+```php
+$scheduler->hideEmptyRowsToggle();
+```
+
+- The switch starts off and is remembered per page in the browser.
+- The scheduler asks the server which rows have events in the period. The server applies the same filters, tenancy, `modifyQueryUsing()`, shared resources (`belongsToMany`) and recurring events as when it loads the events, and reads only the resource keys (about 0.3 seconds for 5,000 people and 200,000 bookings). Event sources with buffers, parent tasks or your own `EventSource` class are counted by loading their events.
+- It asks again when the period, the zoom or the filters change, after an event is moved, created or deleted, and after polling.
+- Events hidden with the color legend still count as events.
+- Only the resource timeline has the switch. The other views are not changed.
+
+#### Saved views
+
+Call `savedViews()` to add a "Views" menu to the toolbar. Users save what they are looking at under a name and open it again with one click, for example "Sales, this month" or "Vans, next week". It is off by default.
+
+```php
+$scheduler->savedViews();
+
+// Also let users share a view with everyone (same page, same tenant)
+$scheduler->shareableViews();
+```
+
+| Method | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `savedViews()` | `bool` or `Closure` | `false` | Turns the menu on. |
+| `shareableViews()` | `bool` or `Closure` | `false` | Adds "Share with everyone" to the save window. Also turns `savedViews()` on. |
+
+What a view keeps:
+
+- The view and the timeline zoom.
+- The filters of `filtersForm()`.
+- The date range, when one was chosen with `dateRangePresets()` or the range picker. A preset is saved by its name, so "This month" still means this month next month. Without a chosen range, the view opens around today.
+- The colors hidden with `legend()`, and the "Only rows with events" switch of `hideEmptyRowsToggle()`, when those are on.
+
+Who can do what:
+
+- Views are saved in the `warp_scheduler_views` table per user, per page (the Livewire class) and per tenant. Run `php artisan migrate` after updating to create the table. Without it, the menu only shows a notice; nothing fails.
+- A user sees their own views and, with `shareableViews()`, the views others shared on the same page and in the same tenant. Only the owner can overwrite or delete a view. When `shareableViews()` is turned off later, shared views of others are no longer listed or opened.
+- Saving with the name of one of your views overwrites it. Names are required, plain text (HTML is escaped) and at most 100 characters. One user can keep 100 views per page.
+- When a view is opened, the server checks it again: a view, zoom, preset or filter value that is no longer allowed is dropped, and the rest still applies.
+- Guests (no signed-in user) do not see the menu.
 
 ### Permissions, tenancy and read-only mode
 
