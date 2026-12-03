@@ -5,6 +5,21 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.22.0] - 2026-12-03
+
+### Added
+
+- When Warp Audit is installed, moving events (including dependent ones) is recorded as one named operation (`warp-scheduler.move`) instead of many separate changes.
+- When Warp Audit is installed, changing recurring events is recorded as one named operation (`warp-scheduler.recurrence`) instead of many separate changes.
+
+### Fixed
+
+- Pinned rows (`pinnableResources()`): the band now ends with a stronger line and, once the board is scrolled, a soft shadow, so the top pixels of the rows passing under it no longer look like part of the band.
+- Pinned rows: the dot at the top of the current-time line is drawn once, under the time header, instead of a second time at the bottom edge of the band.
+- Pinned rows: "Pin to top" / "Unpin" in a row's right-click menu now looks like the rest of the Filament dropdown (icon, hover color, dark mode) and is separated from the `resourceActions()` items by a divider.
+
 ## [1.21.0] - 2026-12-03
 
 ### Added
