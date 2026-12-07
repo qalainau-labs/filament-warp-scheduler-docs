@@ -39,6 +39,7 @@ class StaffSchedule extends SchedulerPage
 
 - [Why](#why)
 - [Features](#features)
+- [Warp Scheduler or Warp Capacity?](#warp-scheduler-or-warp-capacity)
 - [Requirements](#requirements): [Tested on](#tested-on)
 - [Installation](#installation): [AI coding assistants (Laravel Boost)](#ai-coding-assistants-laravel-boost)
 - [Usage](#usage): [Where to put a scheduler](#where-to-put-a-scheduler) · [Resources](#resources) · [Events](#events) · [Import, export and other data](#import-export-and-other-data) · [Views and time](#views-and-time) · [Dependent fields in the event form](#dependent-fields-in-the-event-form) · [Filters](#filters) · [Permissions, tenancy and read-only mode](#permissions-tenancy-and-read-only-mode) · [Tenancy](#tenancy) · [Actions](#actions) · [Saving through your own code](#saving-through-your-own-code) · [Search, drops from outside and other schedulers](#search-drops-from-outside-and-other-schedulers) · [Saving moves together (drafts)](#saving-moves-together-drafts) · [Finding a free slot](#finding-a-free-slot) · [Unscheduled pool](#unscheduled-pool) · [Board (kanban)](#board-kanban) · [Testing drags, the pool and the board](#testing-drags-the-pool-and-the-board) · [Recurring events](#recurring-events) · [Reading the occurrences in your own code](#reading-the-occurrences-in-your-own-code) · [Availability and conflicts](#availability-and-conflicts) · [Holidays and business hours from Warp DatePicker](#holidays-and-business-hours-from-warp-datepicker) · [Utilization](#utilization) · [Hooks](#hooks) · [Gantt](#gantt) · [iCal and printing](#ical-and-printing) · [Calendar sync](#calendar-sync)
@@ -87,6 +88,18 @@ Only the rows and the time range on screen are drawn, and events are loaded per 
 | Calendar views | Gantt chart |
 | --- | --- |
 | ![The week view of twelve meeting rooms with prices per day](https://raw.githubusercontent.com/qalainau-labs/filament-warp-scheduler-docs/main/art/calendar-week.png) | ![A Gantt chart with dependencies, progress and baselines](https://raw.githubusercontent.com/qalainau-labs/filament-warp-scheduler-docs/main/art/gantt.png) |
+
+## Warp Scheduler or Warp Capacity?
+
+Both put people (or rooms, machines) down the side and time across the top, but they plan different things.
+
+| | Warp Scheduler | [Warp Capacity](https://demo.warpui.com/capacity) |
+| --- | --- | --- |
+| What you plan | Events with a start and an end time: appointments, shifts, jobs, room bookings, Gantt tasks | How much of each person goes to which project, week by week: 50%, 16 hours a week, 0.5 FTE |
+| Your data | Your own Eloquent models are the events | Your people and projects stay your models; the bookings, roles, scenarios and timesheets are kept in its own tables |
+| Questions it answers | Who is free at 14:00? Does this booking overlap? When does the project end? | Who is overbooked next month? Which role are we short of? Will the budget last? |
+
+Choose Warp Scheduler for anything booked by the hour or the day. Choose Warp Capacity to plan people across projects for weeks or months ahead.
 
 ## Requirements
 
@@ -2885,7 +2898,7 @@ If something does not work after installing or updating, run:
 php artisan warp:doctor
 ```
 
-It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. If the Warp tables live on a database connection other than the default one, add `--database=<connection>` to check the migrations and tenant rows there. `php artisan about` also shows a short "Warp" section (versions and assets).
 
 When you contact support, please paste the output.
 
