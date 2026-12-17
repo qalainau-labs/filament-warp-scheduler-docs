@@ -2938,3 +2938,84 @@ Ask a question or report a bug at https://warpui.com/support?plugin=scheduler. D
 ## License
 
 Warp Scheduler is commercial software. See [LICENSE.md](LICENSE.md) for the license terms.
+
+## AI agents (MCP)
+
+Warp Scheduler can expose read and rescheduling tools to Model Context Protocol (MCP) clients. Install the optional `laravel/mcp` package to enable MCP support:
+
+```bash
+composer require laravel/mcp:^1.4
+```
+
+### Registration
+
+Register scheduler tools inside your MCP server's `boot()` method using `SchedulerTools::for()`:
+
+```php
+use Laravel\Mcp\Server;
+use Qalainau\FilamentWarpScheduler\Mcp\SchedulerTools;
+
+class AppMcpServer extends Server
+{
+    protected function boot(): void
+    {
+        $this->tools = [
+            ...SchedulerTools::for(Bookings::class),
+            ...SchedulerTools::for(Rooms::class)->prefix('rooms'),
+        ];
+    }
+}
+```
+
+Pass any Filament page or widget that implements `HasScheduler` and uses `InteractsWithScheduler`. The component must be able to build its scheduler configuration without component `mount()` arguments; `mountInteractsWithScheduler()` is initialized automatically when resolving the scheduler.
+
+By default, tool names are prefixed with the kebab-case basename of the component class (for example, `Bookings` registers `bookings-list-events`, `bookings-find-free-slots`, and `bookings-move-event`). Call `->prefix('...')` to override the prefix.
+
+### Tools
+
+Each registered scheduler adds three tools:
+
+- **`<prefix>-list-events`** — Lists events in a time window.
+  - Required: `start`, `end` (ISO 8601).
+  - Optional: `resources`.
+  - Limits: range up to 400 days, up to 1,000 resources, and at most 200 returned events (with `truncated` indicating whether additional events were omitted).
+- **`<prefix>-find-free-slots`** — Finds open intervals across one or more resources.
+  - Required: `minutes` (`5`–`1440`), `from`, `to` (ISO 8601, range up to 31 days).
+  - Optional: `resources`, `together`, `limit` (`1`–`10`, default `5`).
+- **`<prefix>-move-event`** — Previews or applies an event move/resize.
+  - Required: `event` (event key from `list-events`), `start`, `end`, `resource`.
+  - Optional: `scope` (`this`, `following`, `all`, for recurring occurrences), `confirm` (boolean, default `false`).
+
+#### Two-step confirmation for `move-event`
+
+Calls to `move-event` default to `confirm: false` to produce a preview before mutating data:
+
+```json
+{
+  "event": "0:42",
+  "start": "2026-06-10T11:00:00+09:00",
+  "end": "2026-06-10T12:00:00+09:00",
+  "resource": "room-b",
+  "confirm": false
+}
+```
+
+Present the returned preview to the user and require explicit user approval before calling `move-event` again with `"confirm": true`.
+
+#### Timezones
+
+Input date/time strings without a timezone offset are interpreted in the scheduler's configured timezone. All returned timestamps are formatted as ISO 8601 strings in the scheduler's timezone.
+
+### Authentication, panels, and tenancy
+
+- **Authentication**: Authentication is required. Protect the MCP server endpoint with `auth:sanctum` using your application's Sanctum configuration.
+- **Panel selection**: Tools resolve the Filament panel in order: the current panel, the panel where the scheduler component is registered, then the default panel.
+- **Tenancy**: Tenants are addressed by the optional `tenant` route key only. If the authenticated user has access to a single tenant, it is selected automatically; otherwise, the tenant route key is required. Inaccessible and non-existent tenants return indistinguishable errors. Passing `tenant` to a panel without tenancy returns an error.
+
+### Authorization and validation
+
+- Panel access, page access, and event source policies are enforced on every tool call.
+- `move-event` enforces the same update, resource, locked-event, resize, and conflict rules as the scheduler UI.
+- Previews (`confirm: false`) never persist changes.
+- Confirmations (`confirm: true`) invoke `moveEvent`, running auditing, dependency handling, and calendar behavior. Recurrence and task-family operations perform additional validation checks at confirmation time.
+- Notifications emitted during validation or execution are returned as violations, and panel/tenant/auth guard/user context is restored after each call.
