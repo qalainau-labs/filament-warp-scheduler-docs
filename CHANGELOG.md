@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.1] - 2026-12-21
+
+### Fixed
+
+- In a panel with `->spa()`, leaving a page right after it opened no longer fills the browser console with errors such as “busy is not defined” and “monthLabel is not defined”. The slot picker loads the free days when the page opens; an answer that arrives after you have left a page is no longer applied to that page.
+
 ## [1.25.0] - 2026-12-17
 
 ### Added
