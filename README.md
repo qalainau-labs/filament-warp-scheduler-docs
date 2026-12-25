@@ -632,7 +632,7 @@ EventSource::make(Booking::class)
 ```
 
 List the scheduler components in `filament-warp-scheduler.reminders.components` and run
-`Schedule::command('warp-scheduler:send-reminders')->everyMinute()`. Each reminder is sent once; moving an event
+`Schedule::command('warp-scheduler:send-reminders')->everyMinute()`. Each reminder is sent once. If sending fails, it is tried again at the next run until the event starts (if some recipients got it, it is not sent again). Moving an event
 sends it again for the new time.
 
 Recurring events receive reminders for each occurrence. Deleted occurrences receive none, and moved occurrences

@@ -5,6 +5,22 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-25
+
+Run `php artisan filament:assets` after this update.
+
+### Changed
+
+- A reminder that could not be sent (for example while your mail server is down) is now sent again at the next run, until the event starts. Before, it was recorded as sent and was never sent again. The error is reported to your exception handler and the command goes on with the other reminders.
+- When a reminder has several recipients and only some of them cannot be reached, the others get it and it is not sent again (so nobody gets it twice).
+- New installations get shorter index names, so `migrate` no longer fails on MySQL when your connection uses a table prefix of up to eleven characters, such as `app_`. Existing tables are not changed.
+
+### Fixed
+
+- Saving a single date of a repeating event after a colleague changed it with “This event” or “This and following” no longer says “Someone else moved this event” when they only changed something like the title. It says someone else changed it; nothing is saved and the window stays open.
+- Saving the edit window of an event no longer puts back the title, notes or other fields a colleague changed while you had it open: only what you changed is written. If you both changed the same field to different values, nothing is saved, a message says so and the window stays open.
+- Dragging an event across a daylight saving change no longer shifts its start by one hour when you grab it on the other side of the change.
+
 ## [1.26.0] - 2026-12-25
 
 ### Changed
