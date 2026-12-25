@@ -5,7 +5,18 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.26.0] - 2026-12-25
+
+### Changed
+
+- `NoOverlap` now checks every day of a repeating event, not only the first or dragged day, when you create a series, turn an event into one, change its rule, or move or edit the whole series or “this and following”. If a later day is already booked, nothing is saved and the message names that day. A series that already overlaps can still be renamed, shortened or moved to free places. Up to 1,000 days from the start and 1,000 from today are checked, at most ten years ahead. If you want to save such a series anyway, use `NoOverlap::make()->warn()` or a `capacity()`.
+- Undo and Redo of a change to a repeating event, and dragging its card to another resource's lane on the board, check every day in the same way. If a colleague has booked one of its later days in the meantime, nothing changes and the message names that day. A deleted series that already overlapped can still be brought back, as long as no other event has been added on top.
+- Moving a whole daily series by a day or more is no longer refused because it overlaps its own other days.
+
+### Fixed
+
+- Saving an edit form that was opened before a colleague moved the event no longer puts the event back. A time or resource you did not change keeps the colleague’s value; if you both changed the time, or both changed the resource, nothing is saved and a message says so.
+- Saving the form of one day of a series after that day, or the whole series, was moved or deleted by someone else no longer adds a second event on the old day.
 
 ## [1.25.1] - 2026-12-21
 

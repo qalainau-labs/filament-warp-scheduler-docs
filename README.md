@@ -2491,7 +2491,7 @@ while the scheduler has the focus (not while typing in a field).
 - The history is kept on the server, in the session, for each user, page and scheduler (and tenant). The browser only
   says “undo” or “redo”; the values come from the server.
 - Undoing goes through the same checks as a normal change: permissions (your policy and `movable()` / `editable()`),
-  tenancy, the conflict rules and your save callbacks (`moveUsing()` and the others). When one of them refuses, nothing
+  tenancy, the conflict rules (for a recurring event, `NoOverlap` checks every day) and your save callbacks (`moveUsing()` and the others). When one of them refuses, nothing
   changes and the usual message is shown.
 - If someone else changed the same event after your edit, it is not undone (“This event changed after your edit, so it
   can't be undone.”) and that step is dropped from the history.
@@ -2880,6 +2880,7 @@ On touch screens, press and hold an event to drag it.
 ## Limitations
 
 - Week, day, month, year and list views show every event together and are limited to `calendarResourceLimit()` resources. Use the filters for larger boards.
+- `NoOverlap` checks the days of a recurring event up to 1,000 days from its start and 1,000 from today, at most ten years ahead. The other rules (working hours, blocked time, custom rules) check the day that is created, dragged or edited. An `.ics` import checks only the first day of a recurring event against the rules, so its later days can overlap existing events.
 - Events shared by several resources (`resourcesRelationship()`) are recurring only with `recurringAcrossResources()`. Overlap checks of such a series cover its first 1,000 occurrences.
 - Events from `eventsUsing()` are read-only. A date range for printing works in the timeline, Gantt and list views.
 - Images from other sites appear in printouts only when those sites allow CORS.
