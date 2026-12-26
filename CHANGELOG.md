@@ -5,6 +5,26 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.28.0] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- A signed-in user who could open the calendar file import could get the address of another file on the same storage disk. The field now takes only a file you upload.
+- A line break in a name or title can no longer add lines of its own to the calendar files (.ics).
+- Connecting an external calendar can be finished only by the person who started it, and within 30 minutes.
+- The link that starts connecting an external calendar is now read only in its own format.
+- On a shared browser, the pinned resources, hidden colors, collapsed lanes and tasks of one person are no longer shown to the next person.
+
+### Changed
+
+- If someone was connecting an external calendar during the update, they are asked to start again.
+- Coming back from an external calendar with an incomplete link now shows the same message instead of an error page.
+- Pinned resources (without `storePins`), hidden colors, collapsed lanes and tasks, and hidden empty rows remembered by the browser are reset once after this update.
+
 ## [1.27.1] - 2026-12-26
 
 ### Changed
