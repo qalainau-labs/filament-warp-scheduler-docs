@@ -2746,7 +2746,7 @@ $scheduler
 $scheduler->icalFeed();
 ```
 
-The toolbar gets a download button and a subscription link. Feeds are served from `/warp-scheduler/feeds/{token}.ics` with the owner's permissions, filters and tenant. The print button is always available.
+The toolbar gets a download button and a subscription link. Feeds are served from `/warp-scheduler/feeds/{token}.ics` with the owner's permissions, filters and tenant. The database holds only a hash of the token and a copy encrypted with your `APP_KEY`. The print button is always available.
 
 `printOptions()` asks for the paper orientation and, in the timeline, Gantt and list views, a date range before
 printing.

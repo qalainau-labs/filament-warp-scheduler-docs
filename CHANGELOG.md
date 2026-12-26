@@ -5,7 +5,19 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.29.0] - 2026-12-27
+
+Run `php artisan migrate` after this update. The subscription links that people already use keep working, before and after the migration.
+
+### Security
+
+- The secret part of an iCal subscription link is no longer stored as plain text. The table `warp_scheduler_feeds` keeps a hash to find the address and a value encrypted with your `APP_KEY` to show it again, so a copy of the database alone does not open anyone's calendar. The new migration `update_warp_scheduler_feeds_hide_tokens` converts the saved addresses. Until you run it, everything works as before and new addresses are still stored as plain text.
+
+### Changed
+
+- `$feed->token` still returns the token, but `Feed::where('token', …)` no longer finds a link; look for `token_hash` with `hash('sha256', $token)`. The token is no longer part of `$feed->toArray()`.
+- If you replace `APP_KEY` without keeping the old one in `APP_PREVIOUS_KEYS`, the next time a person opens the address they get a new one, and the old one stops working.
+- To go back to an earlier version, roll this migration back first (`php artisan migrate:rollback`); it restores the addresses.
 
 ## [1.28.0] - 2026-12-26
 
