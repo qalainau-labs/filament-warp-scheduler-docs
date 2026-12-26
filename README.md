@@ -6,7 +6,9 @@
 
 <a href="https://demo.warpui.com/scheduler"><img src="https://raw.githubusercontent.com/qalainau-labs/filament-warp-scheduler-docs/main/art/live-demo.png" alt="Try the live demo: demo.warpui.com/scheduler" width="592"></a>
 
-Scroll through 5,000 people, drag bookings, cover shifts, dispatch jobs and plan a project at **[demo.warpui.com/scheduler](https://demo.warpui.com/scheduler)**. No sign-up needed; the data is reset every hour.
+Scroll through 5,000 people, drag bookings, cover shifts, dispatch jobs and plan a project at **[demo.warpui.com/scheduler](https://demo.warpui.com/scheduler)** (jump straight to [5,000 people](https://demo.warpui.com/scheduler/demo/staff), [dispatch board](https://demo.warpui.com/scheduler/demo/dispatch), [Gantt chart](https://demo.warpui.com/scheduler/demo/gantt) or [shift board](https://demo.warpui.com/scheduler/demo/shifts)). No sign-up needed; the data is reset every hour.
+
+See videos, pricing and license details at [warpui.com/plugins/scheduler](https://warpui.com/plugins/scheduler), or read [Best Filament PHP v5 Scheduler, Calendar, and Gantt Plugins Compared](https://warpui.com/blog/best-filament-scheduler-and-gantt-plugins).
 
 Calendar plugins for Filament wrap a JavaScript calendar in a widget. That works for a few dozen resources, but a planning board with hundreds or thousands of people, rooms or machines needs more: a resource timeline that does not build a DOM node per cell, recurring events that are expanded on the server, rules that stop double bookings, and a way to see how busy each resource is.
 
@@ -40,6 +42,7 @@ class StaffSchedule extends SchedulerPage
 - [Why](#why)
 - [Features](#features)
 - [Warp Scheduler or Warp Capacity?](#warp-scheduler-or-warp-capacity)
+- [When to choose Warp Scheduler](#when-to-choose-warp-scheduler)
 - [Requirements](#requirements): [Tested on](#tested-on)
 - [Installation](#installation): [AI coding assistants (Laravel Boost)](#ai-coding-assistants-laravel-boost)
 - [Usage](#usage): [Where to put a scheduler](#where-to-put-a-scheduler) · [Resources](#resources) · [Events](#events) · [Import, export and other data](#import-export-and-other-data) · [Views and time](#views-and-time) · [Dependent fields in the event form](#dependent-fields-in-the-event-form) · [Filters](#filters) · [Permissions, tenancy and read-only mode](#permissions-tenancy-and-read-only-mode) · [Tenancy](#tenancy) · [Actions](#actions) · [Saving through your own code](#saving-through-your-own-code) · [Search, drops from outside and other schedulers](#search-drops-from-outside-and-other-schedulers) · [Saving moves together (drafts)](#saving-moves-together-drafts) · [Finding a free slot](#finding-a-free-slot) · [Unscheduled pool](#unscheduled-pool) · [Board (kanban)](#board-kanban) · [Testing drags, the pool and the board](#testing-drags-the-pool-and-the-board) · [Recurring events](#recurring-events) · [Reading the occurrences in your own code](#reading-the-occurrences-in-your-own-code) · [Availability and conflicts](#availability-and-conflicts) · [Holidays and business hours from Warp DatePicker](#holidays-and-business-hours-from-warp-datepicker) · [Utilization](#utilization) · [Hooks](#hooks) · [Gantt](#gantt) · [iCal and printing](#ical-and-printing) · [Calendar sync](#calendar-sync)
@@ -101,6 +104,21 @@ Both put people (or rooms, machines) down the side and time across the top, but 
 
 Choose Warp Scheduler for anything booked by the hour or the day. Choose Warp Capacity to plan people across projects for weeks or months ahead.
 
+## When to choose Warp Scheduler
+
+Warp Scheduler is a commercial resource scheduler and Gantt chart plugin for Filament v5. If you only need a standard month, week or day event calendar for a small set of records, a free Filament calendar widget may be enough.
+
+Choose Warp Scheduler when your team runs a resource timeline, dispatch board or project Gantt chart inside Filament:
+
+| What you need | What Warp Scheduler does |
+| --- | --- |
+| Hundreds or thousands of resources | Draws the timeline on a `<canvas>` (measured on the demo with 5,000 staff in nested groups and 200,000 bookings) and loads events per block of 100 resources as you scroll |
+| Booking rules and safe drag-and-drop | Checks overlap, working hours, buffers, capacity and model policies on the server, previews rule hits while dragging, and rolls back refused moves with a notification |
+| Project Gantt with dependencies | Includes a Gantt view with progress, baselines, finish-to-start / start-to-start / finish-to-finish / start-to-finish dependencies with lag, and the critical path |
+| Tenancy and release test records | Keeps your own Eloquent models with Filament policies and tenancy, with public automated test results for each release |
+
+For a side-by-side comparison of Filament v5 calendar, resource timeline and Gantt packages, see [Best Filament PHP v5 Scheduler, Calendar, and Gantt Plugins Compared](https://warpui.com/blog/best-filament-scheduler-and-gantt-plugins). For a field-service workflow walkthrough, see [Dispatch field technicians from a Filament schedule board](https://warpui.com/blog/dispatch-technicians-filament-scheduler).
+
 ## Requirements
 
 - PHP 8.3+
@@ -111,8 +129,8 @@ Choose Warp Scheduler for anything booked by the hour or the day. Choose Warp Ca
 
 ### Tested on
 
-Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel 12 and 13 × SQLite, MySQL, MariaDB and PostgreSQL, with each database at its newest and its oldest supported version: 42 combinations in all. A version is released only when every combination passes.
-[See the results for each release](https://github.com/qalainau-labs/filament-warp-scheduler-docs/tree/main/test-runs).
+Before each release, the test suite runs on the combinations of PHP (8.3, 8.4, 8.5), Laravel (12, 13) and database (SQLite, MySQL, MariaDB, PostgreSQL) that the changes since the previous release can affect: every combination when database code, dependencies or the package setup changed, and fewer when only front-end files or non-database code changed. A version is released only when everything that ran passed.
+[See the results for each release](https://github.com/qalainau-labs/filament-warp-scheduler-docs/tree/main/test-runs), or read [how every Warp release is tested](https://warpui.com/how-we-test).
 
 ## Installation
 

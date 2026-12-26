@@ -5,6 +5,12 @@ All notable changes to `qalainau/filament-warp-scheduler` will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.1] - 2026-12-26
+
+### Changed
+
+- README: added direct links to the 5,000 people, dispatch board, Gantt chart and shift board demos, product page and comparison guide, added a "When to choose Warp Scheduler" section, and updated "Tested on" to reflect the current release test matrix and link to `warpui.com/how-we-test`.
+
 ## [1.27.0] - 2026-12-25
 
 Run `php artisan filament:assets` after this update.
